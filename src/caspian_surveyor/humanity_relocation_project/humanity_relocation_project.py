@@ -1,6 +1,7 @@
 import math
 from math import sqrt
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from pprint import pprint
 from caspian_surveyor.cs_data_structures import FullStarSystemPayload
 from caspian_surveyor.db.connection_manager import ConnectionManager
 from caspian_surveyor.db.system_archive_reconstruction import ArchivedSystemQueries
@@ -27,6 +28,14 @@ PLANET_CLASS_SCORES = {
     "Rocky ice body": 0.07,
     "Icy body": 0.02
 }
+
+
+TERRAFORMABLE_CANDIDATE_CLASSES = frozenset({
+    "High metal content body",
+    "Metal rich body",
+    "Rocky body",
+    "Water world"
+})
 
 
 PLANET_CLASSES = frozenset({
@@ -87,7 +96,7 @@ class BodyScorer:
             body_id=body.body_id,
             planet_class=body.body_planet_class,
             is_terraformable=is_terraformable,
-            class_score=PLANET_CLASS_SCORES.get(body.body_planet_class, 0.05),
+            class_score=PLANET_CLASS_SCORES.get(body.body_planet_class, 0),
             gravity_score=bell_curve_score(gravity_earth_g, ideal=1.0, tolerance=0.5),
             temp_score=bell_curve_score(temperature_celsius, ideal=15.0, tolerance=35.0),
         )
@@ -97,6 +106,7 @@ class BodyScorer:
 class SystemReport:
     system_address: int
     distance_from_sol: float
+    distance_from_col70: float
     habitability_subscore: float
     terraformable_subscore: float
     diversity_subscore: float
@@ -109,14 +119,14 @@ class SystemScorer:
         self.weights = weights
         self.body_scorer = BodyScorer()
 
-    def evaluate_system(self, payload, distance_from_sol: float) -> SystemReport:
+    def evaluate_system(self, payload, distance_from_sol: float, distance_from_col70) -> SystemReport:
         scored_bodies = [
             score for body in payload.planetary_bodies
             if (score := self.body_scorer.score_body(body)) is not None
         ]
 
         if not scored_bodies:
-            return SystemReport(payload.system.system_address, distance_from_sol, 0.0, 0.0, 0.0, 0.0, [])
+            return SystemReport(payload.system.system_address, distance_from_sol, distance_from_col70, 0.0, 0.0, 0.0, 0.0, [])
 
         # best body score weighted heavily plus average of others
         best_body = max(body.total_body_score for body in scored_bodies)
@@ -141,6 +151,7 @@ class SystemScorer:
         return SystemReport(
             system_address=payload.system.system_address,
             distance_from_sol=distance_from_sol,
+            distance_from_col70=distance_from_col70,
             habitability_subscore=round(habitability_subscore * 100, 2),
             terraformable_subscore=round(terraformable_subscore * 100, 2),
             diversity_subscore=round(diversity_subscore * 100, 2),
@@ -161,14 +172,16 @@ class HumanityRelocationProject:
     def evaluate_archived_system(self, system_address: int) -> SystemReport:
         """Fetches a system by address from SQLite DB and returns its habitability report."""
         payload = self._get_fullstarsystempayload(system_address)
-        distance = self._get_distance_from_sol(payload)
-        return self.scorer.evaluate_system(payload, distance)
+        distance_from_sol = self._get_distance_from_sol(payload)
+        distance_from_col70 = self._get_distance_from_col_70(payload)
+        return self.scorer.evaluate_system(payload, distance_from_sol, distance_from_col70)
 
     def evaluate_current_system(self) -> SystemReport:
         """Loads the current system record and returns its habitability report."""
         payload = self._verify_current_system()
-        distance = self._get_distance_from_sol(payload)
-        return self.scorer.evaluate_system(payload, distance)
+        distance_from_sol = self._get_distance_from_sol(payload)
+        distance_from_col70 = self._get_distance_from_col_70(payload)
+        return self.scorer.evaluate_system(payload, distance_from_sol, distance_from_col70)
 
     def _get_fullstarsystempayload(self, system_address: int) -> FullStarSystemPayload:
         system_query = ArchivedSystemQueries()
@@ -193,7 +206,24 @@ class HumanityRelocationProject:
 
     def _get_distance_from_sol(self, system: FullStarSystemPayload) -> float:
         position_x, position_y, position_z = system.system.system_position
-        return round(sqrt(position_x**2 + position_y**2 + position_z**2), 4)
+        return round(
+            sqrt(
+                position_x**2
+                + position_y**2
+                + position_z**2
+            ), 4
+        )
+
+    def _get_distance_from_col_70(self, system: FullStarSystemPayload) -> float:
+        position_x, position_y, position_z = system.system.system_position
+        col_70_x, col_70_y, col_70_z = (687.0625, -362.53125, -697.0625)
+
+        return round(
+            sqrt((position_x - col_70_x)**2
+                +(position_y - col_70_y)**2
+                +(position_z - col_70_z)**2
+            ), 4
+        )
 
 
 if __name__ == "__main__":
@@ -205,7 +235,7 @@ if __name__ == "__main__":
     for body in current_system.body_breakdowns:
         print(f"  - Body {body.body_id} ({body.planet_class}): {body.total_body_score}")
 
-    print(f"\nCurrent System Score: {current_system.final_system_score}/100 ({current_system.distance_from_sol} LY from Sol)\n\n")
+    print(f"\nCurrent System Score: {current_system.final_system_score}/100\n({current_system.distance_from_sol} LY from Sol)\n({current_system.distance_from_col70} LY from Col 70)\n")
 
     archived_report = hrp.evaluate_archived_system(system_address=3615411171)
     print(f"-======= CASPIAN FIELD REPORT - ARCHIVED SYSTEM =======-")
@@ -213,4 +243,13 @@ if __name__ == "__main__":
     for body in archived_report.body_breakdowns:
         print(f"  - Body {body.body_id} ({body.planet_class}): {body.total_body_score}")
 
-    print(f"\nArchived System Score: {archived_report.final_system_score}/100 ({archived_report.distance_from_sol} LY from Sol)")
+    print(f"\nArchived System Score: {archived_report.final_system_score}/100\n({archived_report.distance_from_sol} LY from Sol)\n({archived_report.distance_from_col70} LY from Col 70)\n")
+
+    print(f"\n\n============================================================\n")
+    print(f"\nReturned current_system score object\n")
+    high_scoring_bodies = [
+        bd for bd in current_system.body_breakdowns
+        if bd.total_body_score >= 0.4
+    ]
+
+    print(high_scoring_bodies)
