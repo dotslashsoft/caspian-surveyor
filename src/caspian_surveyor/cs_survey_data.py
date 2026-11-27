@@ -12,6 +12,8 @@ from caspian_surveyor.cs_data_structures import (
     FullStarSystemPayload,
     SystemInfo,
     SystemSummaryInfo,
+    BodyComposition,
+    BodyAtmosphereComposition
 )
 from caspian_surveyor.runtime.cs_runtime import system_record_encoder
 from typing import Any
@@ -159,6 +161,45 @@ class SurveyDataAggregator:
             "body_signal_count": signal.get("Count", 0),
         }
 
+    def normalize_planet_classification(
+            self,
+            planet_class: str | None
+    ) -> str | None:
+
+        if planet_class is None:
+            return None
+
+        planet_class_map: dict[str, str] = {
+            "Metal rich body": "Metal-Rich",
+            "High metal content body": "High-Metal-Content",
+            "Rocky body": "Rocky",
+            "Icy body": "Icy",
+            "Rocky ice body": "Rocky-Ice",
+            "Earthlike body": "Earth-Like",
+            "Water world": "Water World",
+            "Ammonia world": "Ammonia World",
+            "Water giant": "Water Giant",
+            "Water giant with life": "Water Giant with Life",
+            "Gas giant with water based life": "Gas Giant - Water-Based Life",
+            "Gas giant with ammonia based life": "Gas Giant - Ammonia-Based Life",
+            "Sudarsky class I gas giant": "Gas Giant - Class I",
+            "Sudarsky class II gas giant": "Gas Giant - Class II",
+            "Sudarsky class III gas giant": "Gas Giant - Class III",
+            "Sudarsky class IV gas giant": "Gas Giant - Class IV",
+            "Sudarsky class V gas giant": "Gas Giant - Class V",
+            "Helium rich gas giant": "Gas Giant - Helium-Rich",
+            "Helium gas giant": "Gas Giant - Helium",
+        }
+
+        normalized = planet_class_map.get(planet_class)
+
+        if normalized is None:
+            logger.warning("Unable to normalize '%s'", planet_class)
+            return planet_class
+
+        return normalized
+
+
     def record_body_scan(self, event) -> bool:
         """
         Records body data from an FSS body scan in the current system.
@@ -191,6 +232,11 @@ class SurveyDataAggregator:
 
         body.update(self.translate_body_scalar_fields(event))
 
+        if "PlanetClass" in event:
+            body["body_planet_class"] = self.normalize_planet_classification(
+                event["PlanetClass"]
+            )
+
         if "Parents" in event:
             body["body_parents"] = [
                 self.translate_body_parent_fields(parent)
@@ -206,6 +252,24 @@ class SurveyDataAggregator:
                 ]
                 if isinstance(raw_body_materials, list)
                 else None
+            )
+
+        if "AtmosphereComposition" in event:
+            atmosphere_comp = event.get("AtmosphereComposition")
+            body["body_atmosphere_composition"] = (
+                [
+                    self.translate_body_atmosphere_composition_fields(constituent)
+                    for constituent in atmosphere_comp
+                ]
+                if isinstance(atmosphere_comp, list)
+                else None
+            )
+
+        body_comp = event.get("Composition")
+
+        if isinstance(body_comp, dict):
+            body["body_composition"] = (
+                self.translate_body_composition_fields(body_comp)
             )
 
         body_scan_iso_timestamp = event.get("timestamp")
@@ -255,6 +319,19 @@ class SurveyDataAggregator:
         return {
             "material_name": material.get("Name", "--"),
             "material_percent": material.get("Percent", 0.0)
+        }
+
+    def translate_body_atmosphere_composition_fields(self, atmosphere: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "constituent_name": atmosphere.get("Name"),
+            "constituent_percent": atmosphere.get("Percent")
+        }
+
+    def translate_body_composition_fields(self, body_comp: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "percentage_ice": body_comp["Ice"] * 100,
+            "percentage_rock": body_comp["Rock"] * 100,
+            "percentage_metal": body_comp["Metal"] * 100
         }
 
     def mark_all_bodies_found(self, event) -> bool:
@@ -490,7 +567,6 @@ class SurveyDataAggregator:
             "MassEM": "body_mass",
             "StellarMass": "body_mass",
             "StarType": "body_star_type",
-            "PlanetClass": "body_planet_class",
             "TerraformState": "body_terraform_state",
             "Periapsis": "body_periapsis",
             "SurfaceTemperature": "body_surface_temperature",
@@ -500,6 +576,7 @@ class SurveyDataAggregator:
             "TidalLock": "body_tidal_lock",
             "Atmosphere": "body_atmosphere",
             "AtmosphereType": "body_atmosphere_type",
+            "Volcanism": "body_volcanism",
             "Radius": "body_radius",
             "SurfaceGravity": "body_surface_gravity",
             "SurfacePressure": "body_surface_pressure",
@@ -636,20 +713,20 @@ class SurveyDataBuilder:
                 system_summary.system_landable_body_count += 1
 
             terraformable = (body.get("body_terraform_state") == "Terraformable")
-            if planet_class == "High metal content body":
+            if planet_class == "High-Metal-Content":
                 system_summary.system_hmc_count += 1
                 if terraformable:
                     system_summary.system_tf_hmc_count += 1
 
-            elif planet_class == "Water world":
+            elif planet_class == "Water World":
                 system_summary.system_water_world_count += 1
                 if terraformable:
                     system_summary.system_tf_water_world_count += 1
 
-            elif planet_class == "Earthlike body":
+            elif planet_class == "Earth-Like":
                 system_summary.system_earthlike_world_count += 1
 
-            elif planet_class == "Ammonia world":
+            elif planet_class == "Ammonia World":
                 system_summary.system_ammonia_world_count += 1
 
         return system_summary
@@ -676,6 +753,7 @@ class SurveyDataBuilder:
                 sorted(body.keys()),
             )
         body_materials = body.get("body_materials")
+        body_atmosphere_comp = body.get("body_atmosphere_composition")
         body_signals = body.get("body_signals")
         body_genuses = body.get("body_genuses")
         exobio_scans = body.get("exobio_scans")
@@ -700,8 +778,15 @@ class SurveyDataBuilder:
             body_was_mapped=body.get("body_was_mapped", False),
             body_was_footfalled=body.get("body_was_footfalled", False),
             body_tidal_lock=body.get("body_tidal_lock", False),
+            body_composition=body.get("body_composition"),
             body_atmosphere=body.get("body_atmosphere"),
             body_atmosphere_type=body.get("body_atmosphere_type"),
+            body_atmosphere_composition=([BodyAtmosphereComposition(**constituent)
+                                          for constituent in body_atmosphere_comp]
+                                          if isinstance(body_atmosphere_comp, list)
+                                          else None
+                                          ),
+            body_volcanism=body.get("body_volcanism"),
             body_radius=body.get("body_radius"),
             body_surface_gravity=body.get("body_surface_gravity"),
             body_surface_pressure=body.get("body_surface_pressure"),
@@ -846,3 +931,11 @@ class StateRecovery:
         """
         for event in events:
             survey_data_aggregator.process_journal_event(event)
+
+if __name__ == "__main__":
+    from caspian_surveyor.runtime.cs_runtime import load_current_system_record
+    from pprint import pprint
+
+    current_system = load_current_system_record()
+
+    pprint(current_system, sort_dicts=False)

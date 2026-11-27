@@ -63,6 +63,19 @@ class SystemSignalInfo:
 
 
 @dataclass
+class BodyAtmosphereComposition:
+    constituent_name: str
+    constituent_percent: float
+
+
+@dataclass
+class BodyComposition:
+    percentage_ice: float
+    percentage_rock: float
+    percentage_metal: float
+
+
+@dataclass
 class BodyMaterialInfo:
     """
     Represents a material and its percentage on a planetary body.
@@ -151,9 +164,12 @@ class CelestialBody:
     body_planet_class: str | None = None
     body_terraform_state: str | None = None
     body_materials: list[BodyMaterialInfo] | None = None
+    body_composition: BodyComposition | None = None
     body_surface_temperature: float | None = None
     body_atmosphere: str | None = None
     body_atmosphere_type: str | None = None
+    body_atmosphere_composition: list[BodyAtmosphereComposition] | None = None
+    body_volcanism: str | None = None
     body_radius: float | None = None
     body_mass: float | None = None
     body_surface_gravity: float | None = None
@@ -174,13 +190,22 @@ class CelestialBody:
 
     def __post_init__(self) -> None:
         """
-        Converts raw material and signal dictionaries into their corresponding
+        Converts nested dictionaries into their corresponding
         dataclass representations.
         """
         if isinstance(self.body_materials, list):
             self.body_materials = [
                 BodyMaterialInfo(**m) if isinstance(m, dict) else m
                 for m in self.body_materials
+            ]
+
+        if isinstance(self.body_composition, dict):
+            self.body_composition = BodyComposition(**self.body_composition)
+
+        if isinstance(self.body_atmosphere_composition, list):
+            self.body_atmosphere_composition = [
+                BodyAtmosphereComposition(**m) if isinstance(m, dict) else m
+                for m in self.body_atmosphere_composition
             ]
 
         # Automatically turn raw signal dictionaries into BodySignalInfo objects
