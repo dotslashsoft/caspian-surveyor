@@ -221,7 +221,11 @@ class BodyDisplayController:
         self.metric_body_landable.set_value(body.body_landable)
 
         if body.body_signals:
-            signal_text = "\n".join(f"{signal.body_signal_type_localised}: {signal.body_signal_count}" for signal in body.body_signals)
+            signal_text = "\n".join(
+                f"{signal.body_signal_type_localised}: {signal.body_signal_count}"
+                for signal in body.body_signals
+                if signal.body_signal_type != "$PlanetaryMiningLocation_Name;"
+            ) or "--"
             self.metric_body_signals.set_value(signal_text)
         else:
             self.metric_body_signals.set_value("--")
