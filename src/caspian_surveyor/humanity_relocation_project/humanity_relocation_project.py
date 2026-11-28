@@ -106,7 +106,6 @@ class BodyScorer:
 class SystemReport:
     system_address: int
     distance_from_sol: float
-    distance_from_col70: float
     habitability_subscore: float
     terraformable_subscore: float
     diversity_subscore: float
@@ -119,14 +118,14 @@ class SystemScorer:
         self.weights = weights
         self.body_scorer = BodyScorer()
 
-    def evaluate_system(self, payload, distance_from_sol: float, distance_from_col70) -> SystemReport:
+    def evaluate_system(self, payload, distance_from_sol: float) -> SystemReport:
         scored_bodies = [
             score for body in payload.planetary_bodies
             if (score := self.body_scorer.score_body(body)) is not None
         ]
 
         if not scored_bodies:
-            return SystemReport(payload.system.system_address, distance_from_sol, distance_from_col70, 0.0, 0.0, 0.0, 0.0, [])
+            return SystemReport(payload.system.system_address, distance_from_sol, 0.0, 0.0, 0.0, 0.0, [])
 
         # best body score weighted heavily plus average of others
         best_body = max(body.total_body_score for body in scored_bodies)
@@ -151,7 +150,6 @@ class SystemScorer:
         return SystemReport(
             system_address=payload.system.system_address,
             distance_from_sol=distance_from_sol,
-            distance_from_col70=distance_from_col70,
             habitability_subscore=round(habitability_subscore * 100, 2),
             terraformable_subscore=round(terraformable_subscore * 100, 2),
             diversity_subscore=round(diversity_subscore * 100, 2),
@@ -172,16 +170,14 @@ class HumanityRelocationProject:
     def evaluate_archived_system(self, system_address: int) -> SystemReport:
         """Fetches a system by address from SQLite DB and returns its habitability report."""
         payload = self._get_fullstarsystempayload(system_address)
-        distance_from_sol = self._get_distance_from_sol(payload)
-        distance_from_col70 = self._get_distance_from_col_70(payload)
-        return self.scorer.evaluate_system(payload, distance_from_sol, distance_from_col70)
+        distance = self._get_distance_from_sol(payload)
+        return self.scorer.evaluate_system(payload, distance)
 
     def evaluate_current_system(self) -> SystemReport:
         """Loads the current system record and returns its habitability report."""
         payload = self._verify_current_system()
-        distance_from_sol = self._get_distance_from_sol(payload)
-        distance_from_col70 = self._get_distance_from_col_70(payload)
-        return self.scorer.evaluate_system(payload, distance_from_sol, distance_from_col70)
+        distance = self._get_distance_from_sol(payload)
+        return self.scorer.evaluate_system(payload, distance)
 
     def _get_fullstarsystempayload(self, system_address: int) -> FullStarSystemPayload:
         system_query = ArchivedSystemQueries()
@@ -235,7 +231,7 @@ if __name__ == "__main__":
     for body in current_system.body_breakdowns:
         print(f"  - Body {body.body_id} ({body.planet_class}): {body.total_body_score}")
 
-    print(f"\nCurrent System Score: {current_system.final_system_score}/100\n({current_system.distance_from_sol} LY from Sol)\n({current_system.distance_from_col70} LY from Col 70)\n")
+    print(f"\nCurrent System Score: {current_system.final_system_score}/100\n({current_system.distance_from_sol} LY from Sol)")
 
     archived_report = hrp.evaluate_archived_system(system_address=3615411171)
     print(f"-======= CASPIAN FIELD REPORT - ARCHIVED SYSTEM =======-")
@@ -243,7 +239,7 @@ if __name__ == "__main__":
     for body in archived_report.body_breakdowns:
         print(f"  - Body {body.body_id} ({body.planet_class}): {body.total_body_score}")
 
-    print(f"\nArchived System Score: {archived_report.final_system_score}/100\n({archived_report.distance_from_sol} LY from Sol)\n({archived_report.distance_from_col70} LY from Col 70)\n")
+    print(f"\nArchived System Score: {archived_report.final_system_score}/100\n({archived_report.distance_from_sol} LY from Sol)")
 
     print(f"\n\n============================================================\n")
     print(f"\nReturned current_system score object\n")

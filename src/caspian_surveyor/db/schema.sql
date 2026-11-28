@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS atmosphere_composition (
     PRIMARY KEY (database_body_id, constituent_name),
     FOREIGN KEY (database_body_id) REFERENCES bodies (database_body_id)
         ON DELETE NO ACTION ON UPDATE NO ACTION
-)
+);
 
 
 CREATE TABLE IF NOT EXISTS body_composition (
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS body_composition (
     percentage_metal     REAL NOT NULL,
     FOREIGN KEY (database_body_id) REFERENCES bodies (database_body_id)
         ON DELETE NO ACTION ON UPDATE NO ACTION
-)
+);
 
 
 CREATE TABLE IF NOT EXISTS barycentres (
