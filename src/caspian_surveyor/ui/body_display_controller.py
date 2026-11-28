@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 import logging
 from caspian_surveyor.ui.hud_widgets import CurrentPageStackedWidget, MetricWidget
+from caspian_surveyor.cs_data_structures import CelestialBody
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class BodyDisplayController:
         self.metric_body_name = MetricWidget("PLANET", "--")
         self.metric_body_class = MetricWidget("CLASS", "--")
         self.metric_body_tf_state = MetricWidget("TF", "--")
+        self.metric_body_volcanism = MetricWidget("VOLCANISM", "--")
         self.metric_body_landable = MetricWidget("LANDABLE", False)
         self.metric_body_signals = MetricWidget("SIGNALS", "--")
         self.metric_body_biosig_genus = MetricWidget("BIOSIGS", "--")
@@ -42,6 +44,7 @@ class BodyDisplayController:
             self.metric_body_name,
             self.metric_body_class,
             self.metric_body_tf_state,
+            self.metric_body_volcanism,
             self.metric_body_landable,
             self.metric_body_signals,
             self.metric_body_biosig_genus,
@@ -210,7 +213,7 @@ class BodyDisplayController:
 
             self.exobio_dynamic_widgets.extend([separator, metric])
 
-    def _update_body_summary_metrics(self, system_name, body):
+    def _update_body_summary_metrics(self, system_name: str, body: CelestialBody):
         display_name = body.body_name.removeprefix(f"{system_name} ")
         self.metric_body_name.set_value(display_name)
 
@@ -243,6 +246,15 @@ class BodyDisplayController:
         else:
             self.metric_body_tf_state.setVisible(False)
             self.body_metric_separators[self.metric_body_tf_state].setVisible(False)
+
+        has_volcanism = bool(body.body_volcanism)
+
+        self.metric_body_volcanism.setVisible(has_volcanism)
+        self.body_metric_separators[self.metric_body_volcanism].setVisible(has_volcanism)
+
+        if has_volcanism:
+            self.metric_body_volcanism.set_value(body.body_volcanism)
+
 
         if body.body_surface_temperature is not None:
             self.metric_body_temperature.set_value(f"{body.body_surface_temperature:.2f}")
