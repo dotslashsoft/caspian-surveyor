@@ -131,7 +131,8 @@ class SystemInfoOverlay(QWidget):
             self.current_body_index %= len(self.planetary_bodies)
 
             body = self.planetary_bodies[self.current_body_index]
-            self.body_display.update_body_display_metrics(body)
+
+            self.body_display.update_body_display_metrics(self.ui_data.system.system_name, body)
 
         self.metric_system_name.set_value(ui_data.system.system_name.upper())
         self.metric_system_planet_count.set_value(ui_data.summary.system_planet_count)
@@ -490,7 +491,8 @@ class SystemInfoOverlay(QWidget):
         self.display_stack.setCurrentIndex(1)
         self.resize_overlay_to_current_page()
 
-        self.body_display.update_body_display_metrics(body)
+        if self.ui_data is not None:
+            self.body_display.update_body_display_metrics(self.ui_data.system.system_name, body)
         self.extension.hide()
 
     def cycle_display_previous(self) -> None:
@@ -519,7 +521,8 @@ class SystemInfoOverlay(QWidget):
         self.display_stack.setCurrentIndex(1)
         self.resize_overlay_to_current_page()
 
-        self.body_display.update_body_display_metrics(body)
+        if self.ui_data is not None:
+            self.body_display.update_body_display_metrics(self.ui_data.system.system_name, body)
 
     def cycle_display_down(self) -> None:
         """

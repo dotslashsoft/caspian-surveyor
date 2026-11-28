@@ -210,8 +210,9 @@ class BodyDisplayController:
 
             self.exobio_dynamic_widgets.extend([separator, metric])
 
-    def _update_body_summary_metrics(self, body):
-        self.metric_body_name.set_value(body.body_name)
+    def _update_body_summary_metrics(self, system_name, body):
+        display_name = body.body_name.removeprefix(f"{system_name} ")
+        self.metric_body_name.set_value(display_name)
 
         self.metric_body_class.set_value(body.body_planet_class)
         self.metric_body_landable.set_value(body.body_landable)
@@ -325,7 +326,7 @@ class BodyDisplayController:
 
         self._update_exobio_metrics(variant_statuses)
 
-    def update_body_display_metrics(self, body) -> None:
+    def update_body_display_metrics(self, system_name, body) -> None:
         """
         Updates all HUD displays for the currently selected planetary body.
 
@@ -333,7 +334,7 @@ class BodyDisplayController:
         and exobiology display pages.
         """
         #  body = self.planetary_bodies[self.current_body_index]
-        self._update_body_summary_metrics(body)
+        self._update_body_summary_metrics(system_name, body)
         self._update_body_physical_orbital_metrics(body)
         self._update_body_exobio_metrics(body)
 
