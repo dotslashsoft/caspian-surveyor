@@ -267,7 +267,7 @@ class BodyDisplayController:
         self.metric_body_dss_scan.set_value(body.body_dss_scan_complete)
 
 
-    def _update_body_physical_orbital_metrics(self, body):
+    def _update_body_physical_orbital_metrics(self, system_name, body):
         """
         Updates physical and orbital metrics for the selected planetary body.
 
@@ -278,7 +278,8 @@ class BodyDisplayController:
         AU_M = 149_597_870_700
         SECONDS_PER_DAY = 86_400
 
-        self.metric_physorb_body_name.set_value(body.body_name)
+        display_name = body.body_name.removeprefix(f"{system_name} ")
+        self.metric_physorb_body_name.set_value(display_name)
         if body.body_radius is not None:
             radius_earth = body.body_radius / EARTH_RADIUS_M
             self.metric_physorb_radius.set_value(f"{radius_earth:.3f}")
@@ -324,9 +325,10 @@ class BodyDisplayController:
         else:
             self.metric_physorb_semi_major_axis.set_value("--")
 
-    def _update_body_exobio_metrics(self, body):
+    def _update_body_exobio_metrics(self, system_name: str, body: CelestialBody):
         variant_statuses = {}
-        self.metric_exobio_body_name.set_value(body.body_name)
+        display_name = body.body_name.removeprefix(f"{system_name} ")
+        self.metric_exobio_body_name.set_value(display_name)
         if body.exobio_scans:
             for exobio_scan in body.exobio_scans:
                 variant_name = exobio_scan.exo_variant_localised
@@ -351,8 +353,8 @@ class BodyDisplayController:
         """
         #  body = self.planetary_bodies[self.current_body_index]
         self._update_body_summary_metrics(system_name, body)
-        self._update_body_physical_orbital_metrics(body)
-        self._update_body_exobio_metrics(body)
+        self._update_body_physical_orbital_metrics(system_name, body)
+        self._update_body_exobio_metrics(system_name, body)
 
     def _add_metrics(self, layout, metrics) -> dict[MetricWidget, QFrame]:
         separators = {}
