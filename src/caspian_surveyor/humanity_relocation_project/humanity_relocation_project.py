@@ -20,13 +20,13 @@ def bell_curve_score(value: float, ideal: float, tolerance: float) -> float:
 
 
 PLANET_CLASS_SCORES = {
-    "Earthlike body": 1.0,
-    "Water world": 0.75,
-    "Ammonia world": 0.40,
-    "High metal content body": 0.25,
-    "Rocky body": 0.15,
-    "Rocky ice body": 0.07,
-    "Icy body": 0.02
+    "Earth-Like": 1.0,
+    "Water World": 0.75,
+    "Ammonia World": 0.40,
+    "High-Metal-Content": 0.25,
+    "Rocky": 0.15,
+    "Rocky-Ice": 0.07,
+    "Icy": 0.02
 }
 
 
@@ -44,7 +44,7 @@ PLANET_CLASSES = frozenset({
     "Rocky body",
     "Rocky ice body",
     "Icy body",
-    "Earthlike body",
+    "Earth-Like",
     "Water world",
     "Ammonia world",
     "Water giant",
@@ -233,7 +233,7 @@ if __name__ == "__main__":
 
     print(f"\nCurrent System Score: {current_system.final_system_score}/100\n({current_system.distance_from_sol} LY from Sol)")
 
-    archived_report = hrp.evaluate_archived_system(system_address=3615411171)
+    archived_report = hrp.evaluate_archived_system(system_address=38629428395)
     print(f"-======= CASPIAN FIELD REPORT - ARCHIVED SYSTEM =======-")
     print(f"System Address: {archived_report.system_address}")
     for body in archived_report.body_breakdowns:
