@@ -6,13 +6,13 @@ from caspian_surveyor.db.connection_manager import ConnectionManager
 from caspian_surveyor.cs_data_structures import (
     FullStarSystemPayload, CelestialBody, SystemInfo, BodyParentInfo, BodyMaterialInfo,
     BodySignalInfo, BodyGenusInfo, ExoBioScanInfo, SystemSummaryInfo, BarycentreInfo,
-    NotableStellarPhenomena
+    NotableStellarPhenomena, BodyAtmosphereComposition, BodyComposition
 )
 from caspian_surveyor.db.sql_statements import (
     GET_SYSTEM_INFO, GET_SYSTEM_BODIES, GET_SYSTEM_PARENTS,
     GET_SYSTEM_MATERIALS, GET_SYSTEM_PHYSORB, GET_SYSTEM_SIGNALS,
     GET_SYSTEM_GENUSES, GET_SYSTEM_EXOBIO, GET_SYSTEM_BARYCENTRES,
-    GET_NSP_INFO
+    GET_NSP_INFO, GET_SYSTEM_ATMOSPHERE_COMP, GET_SYSTEM_BODY_COMPOSITION
 )
 
 logger = logging.getLogger(__name__)
@@ -91,29 +91,30 @@ class ArchivedSystemQueries:
 
         for body_obj in bodies:
             body_obj_dict = {
-                "body_id": body_obj[2],
-                "body_scan_timestamp": body_obj[3],
-                "body_name": body_obj[4],
-                "body_planet_class": body_obj[5],
-                "body_star_type": body_obj[6],
-                "body_terraform_state": body_obj[7],
-                "body_was_discovered": bool(body_obj[8]),
-                "body_was_mapped": bool(body_obj[9]),
-                "body_was_footfalled": bool(body_obj[10]),
-                "body_landable": bool(body_obj[11]),
-                "body_dss_scan_complete": bool(body_obj[12]),
-                "body_tidal_lock": bool(body_obj[13]),
-                "body_atmosphere": body_obj[14],
-                "body_atmosphere_type": body_obj[15],
-                "body_distance_from_arrival": body_obj[16],
+                "body_id": body_obj["elite_body_id"],
+                "body_scan_timestamp": body_obj["scan_timestamp"],
+                "body_name": body_obj["body_name"],
+                "body_planet_class": body_obj["planet_class"],
+                "body_star_type": body_obj["star_type"],
+                "body_terraform_state": body_obj["terraform_state"],
+                "body_was_discovered": bool(body_obj["was_discovered"]),
+                "body_was_mapped": bool(body_obj["was_mapped"]),
+                "body_was_footfalled": bool(body_obj["was_footfalled"]),
+                "body_landable": bool(body_obj["landable"]),
+                "body_dss_scan_complete": bool(body_obj["dss_scan_complete"]),
+                "body_tidal_lock": bool(body_obj["tidal_lock"]),
+                "body_volcanism": body_obj["volcanism"],
+                "body_atmosphere": body_obj["atmosphere"],
+                "body_atmosphere_type": body_obj["atmosphere_type"],
+                "body_distance_from_arrival": body_obj["distance_from_arrival"],
             }
 
             celestial_body = CelestialBody(
                 **body_obj_dict
             )
 
-            database_body_id = body_obj[0]
-            body_id = body_obj[2]
+            database_body_id = body_obj["database_body_id"]
+            body_id = body_obj["elite_body_id"]
 
             bodies_by_database_id[database_body_id] = celestial_body
             bodies_by_elite_id[body_id] = celestial_body
@@ -143,26 +144,55 @@ class ArchivedSystemQueries:
 
             body.body_materials.append(material_obj)
 
+    def _construct_archived_body_atmosphere_composition(self, constituents, bodies_by_database_id):
+        constituents.sort(key=lambda constituent: constituent["database_body_id"])
+
+        for constituent in constituents:
+            database_body_id = constituent["database_body_id"]
+
+            constituent_obj = BodyAtmosphereComposition(
+                constituent_name=constituent["constituent_name"],
+                constituent_percent=constituent["constituent_percent"]
+            )
+
+            body = bodies_by_database_id[database_body_id]
+
+            if body.body_atmosphere_composition is None:
+                body.body_atmosphere_composition = []
+
+            body.body_atmosphere_composition.append(constituent_obj)
+
+    def _construct_archived_body_composition(self, composition, bodies_by_database_id):
+        for each_comp in composition:
+            database_body_id = each_comp["database_body_id"]
+            body = bodies_by_database_id[database_body_id]
+
+            body.body_composition = BodyComposition(
+                percentage_ice=each_comp["percentage_ice"],
+                percentage_rock=each_comp["percentage_rock"],
+                percentage_metal=each_comp["percentage_metal"]
+            )
+
     def _construct_archived_body_physorb(self, body_physorb, bodies_by_database_id):
 
-        body_physorb.sort(key=lambda physorb: physorb[0])
+        body_physorb.sort(key=lambda physorb: physorb["database_body_id"])
         for physorb in body_physorb:
-            database_body_id = physorb[0]
+            database_body_id = physorb["database_body_id"]
             physorb_obj_dict = {
-                "body_radius": physorb[1],
-                "body_mass": physorb[2],
-                "body_surface_gravity": physorb[3],
-                "body_surface_pressure": physorb[4],
-                "body_surface_temperature": physorb[5],
-                "body_semi_major_axis": physorb[6],
-                "body_eccentricity": physorb[7],
-                "body_orbital_inclination": physorb[8],
-                "body_orbital_period": physorb[9],
-                "body_ascending_node": physorb[10],
-                "body_mean_anomaly": physorb[11],
-                "body_rotational_period": physorb[12],
-                "body_axial_tilt": physorb[13],
-                "body_periapsis": physorb[14],
+                "body_radius": physorb["radius"],
+                "body_mass": physorb["mass"],
+                "body_surface_gravity": physorb["surface_gravity"],
+                "body_surface_pressure": physorb["surface_pressure"],
+                "body_surface_temperature": physorb["surface_temperature"],
+                "body_semi_major_axis": physorb["semi_major_axis"],
+                "body_eccentricity": physorb["eccentricity"],
+                "body_orbital_inclination": physorb["orbital_inclination"],
+                "body_orbital_period": physorb["orbital_period"],
+                "body_ascending_node": physorb["ascending_node"],
+                "body_mean_anomaly": physorb["mean_anomaly"],
+                "body_rotational_period": physorb["rotational_period"],
+                "body_axial_tilt": physorb["axial_tilt"],
+                "body_periapsis": physorb["periapsis"],
             }
 
             body = bodies_by_database_id[database_body_id]
@@ -264,20 +294,20 @@ class ArchivedSystemQueries:
                 system_summary.system_landable_body_count += 1
 
             terraformable = (body.body_terraform_state == "Terraformable")
-            if planet_class == "High metal content body":
+            if planet_class == "High-Metal-Content":
                 system_summary.system_hmc_count += 1
                 if terraformable:
                     system_summary.system_tf_hmc_count += 1
 
-            elif planet_class == "Water world":
+            elif planet_class == "Water World":
                 system_summary.system_water_world_count += 1
                 if terraformable:
                     system_summary.system_tf_water_world_count += 1
 
-            elif planet_class == "Earthlike body":
+            elif planet_class == "Earth-Like":
                 system_summary.system_earthlike_world_count += 1
 
-            elif planet_class == "Ammonia world":
+            elif planet_class == "Ammonia World":
                 system_summary.system_ammonia_world_count += 1
 
         return system_summary
@@ -334,6 +364,8 @@ class ArchivedSystemQueries:
 
         system = self._query_archive_fetchone(cursor, GET_SYSTEM_INFO, (database_system_id,))
         bodies = self._query_archive_fetchall(cursor, GET_SYSTEM_BODIES, (database_system_id,))
+        atmosphere_comp = self._query_archive_fetchall(cursor, GET_SYSTEM_ATMOSPHERE_COMP, (database_system_id,))
+        body_comp = self._query_archive_fetchall(cursor, GET_SYSTEM_BODY_COMPOSITION, (database_system_id,))
         barycentres = self._query_archive_fetchall(cursor, GET_SYSTEM_BARYCENTRES, (database_system_id,))
         parents = self._query_archive_fetchall(cursor, GET_SYSTEM_PARENTS, (database_system_id,))
         materials = self._query_archive_fetchall(cursor, GET_SYSTEM_MATERIALS, (database_system_id,))
@@ -351,6 +383,8 @@ class ArchivedSystemQueries:
         )
 
         self._construct_archived_body_parents(parents, bodies_by_database_id)
+        self._construct_archived_body_atmosphere_composition(atmosphere_comp, bodies_by_database_id)
+        self._construct_archived_body_composition(body_comp, bodies_by_database_id)
         self._construct_archived_body_materials(materials, bodies_by_database_id)
         self._construct_archived_body_physorb(physorb, bodies_by_database_id)
         self._construct_archived_body_signals(signals, bodies_by_database_id)
@@ -381,7 +415,7 @@ class ArchivedSystemQueries:
 
         for payload in (original_normalized, reconstructed_normalized):
             for body in payload["bodies"].values():
-                for field in ("body_signals", "body_genuses"):
+                for field in ("body_signals", "body_genuses", "body_atmosphere_composition"):
                     if body[field] is not None:
                         body[field].sort(key=lambda record: json.dumps(record, sort_keys=True))
 

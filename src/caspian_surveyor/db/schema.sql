@@ -40,12 +40,34 @@ CREATE TABLE IF NOT EXISTS bodies (
     landable             INTEGER,
     dss_scan_complete    INTEGER,
     tidal_lock           INTEGER,
+    volcanism            TEXT,
     atmosphere           TEXT,
     atmosphere_type      TEXT,
     distance_from_arrival REAL,
     FOREIGN KEY (database_system_id) REFERENCES systems (database_system_id)
         ON DELETE NO ACTION ON UPDATE NO ACTION
 );
+
+
+CREATE TABLE IF NOT EXISTS atmosphere_composition (
+    database_body_id     INTEGER NOT NULL,
+    constituent_name     TEXT NOT NULL,
+    constituent_percent  REAL NOT NULL,
+    PRIMARY KEY (database_body_id, constituent_name),
+    FOREIGN KEY (database_body_id) REFERENCES bodies (database_body_id)
+        ON DELETE NO ACTION ON UPDATE NO ACTION
+)
+
+
+CREATE TABLE IF NOT EXISTS body_composition (
+    database_body_id     INTEGER PRIMARY KEY,
+    percentage_ice       REAL NOT NULL,
+    percentage_rock      REAL NOT NULL,
+    percentage_metal     REAL NOT NULL,
+    FOREIGN KEY (database_body_id) REFERENCES bodies (database_body_id)
+        ON DELETE NO ACTION ON UPDATE NO ACTION
+)
+
 
 CREATE TABLE IF NOT EXISTS barycentres (
     database_barycentre_id INTEGER PRIMARY KEY,

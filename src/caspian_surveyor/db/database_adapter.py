@@ -95,9 +95,19 @@ class SqliteDataAdapter:
                     cursor.execute(BODY_PHYSORB_UPSERT_SQL, body_dict)
 
                     self._persist_body_child_records(cursor, body_obj.body_materials, database_body_id, BODY_MATERIALS_UPSERT_SQL)
+                    self._persist_body_child_records(cursor, body_obj.body_atmosphere_composition, database_body_id, BODY_ATMOSPHERE_COMPOSITION_UPSERT)
                     self._persist_body_child_records(cursor, body_obj.body_signals, database_body_id, BODY_SIGNALS_UPSERT_SQL)
                     self._persist_body_child_records(cursor, body_obj.body_genuses, database_body_id, BODY_DETECTED_GENUSES_UPSERT_SQL)
                     self._persist_body_child_records(cursor, body_obj.exobio_scans, database_body_id, BODY_EXOBIO_SCANS_UPSERT_SQL)
+
+                    if body_obj.body_composition is not None:
+                        composition_dict = asdict(body_obj.body_composition)
+                        composition_dict["database_body_id"] = database_body_id
+
+                        cursor.execute(
+                            BODY_COMPOSITION_UPSERT,
+                            composition_dict
+                        )
 
                 for barycentre_obj in full_system_data.barycentres.values():
                     barycentre_dict = asdict(barycentre_obj)

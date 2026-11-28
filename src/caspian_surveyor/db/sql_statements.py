@@ -99,6 +99,7 @@ INSERT INTO bodies (
     landable,
     dss_scan_complete,
     tidal_lock,
+    volcanism,
     atmosphere,
     atmosphere_type,
     distance_from_arrival
@@ -117,6 +118,7 @@ VALUES (
     :body_landable,
     :body_dss_scan_complete,
     :body_tidal_lock,
+    :body_volcanism,
     :body_atmosphere,
     :body_atmosphere_type,
     :body_distance_from_arrival
@@ -167,6 +169,10 @@ DO UPDATE SET
         COALESCE(bodies.tidal_lock, 0),
         COALESCE(excluded.tidal_lock, 0)
     ),
+    volcanism = COALESCE(
+        excluded.volcanism,
+        bodies.volcanism
+    ),
     atmosphere = COALESCE(
         excluded.atmosphere,
         bodies.atmosphere
@@ -180,6 +186,47 @@ DO UPDATE SET
         bodies.distance_from_arrival
     )
 RETURNING database_body_id;
+"""
+
+BODY_ATMOSPHERE_COMPOSITION_UPSERT = """
+INSERT INTO atmosphere_composition (
+    database_body_id,
+    constituent_name,
+    constituent_percent
+)
+VALUES (
+    :database_body_id,
+    :constituent_name,
+    :constituent_percent
+)
+ON CONFLICT (
+    database_body_id,
+    constituent_name
+)
+DO UPDATE SET
+    constituent_percent = excluded.constituent_percent;
+"""
+
+BODY_COMPOSITION_UPSERT = """
+INSERT INTO body_composition (
+    database_body_id,
+    percentage_ice,
+    percentage_rock,
+    percentage_metal
+)
+VALUES (
+    :database_body_id,
+    :percentage_ice,
+    :percentage_rock,
+    :percentage_metal
+)
+ON CONFLICT (
+    database_body_id
+)
+DO UPDATE SET
+    percentage_ice = excluded.percentage_ice,
+    percentage_rock = excluded.percentage_rock,
+    percentage_metal = excluded.percentage_metal;
 """
 
 BARYCENTER_UPSERT_SQL = """
@@ -582,6 +629,22 @@ SELECT body_exobio_scans.*
 FROM body_exobio_scans
 JOIN bodies
     ON body_exobio_scans.database_body_id = bodies.database_body_id
+WHERE bodies.database_system_id = ?
+"""
+
+GET_SYSTEM_ATMOSPHERE_COMP = """
+SELECT atmosphere_composition.*
+FROM atmosphere_composition
+JOIN bodies
+    ON atmosphere_composition.database_body_id = bodies.database_body_id
+WHERE bodies.database_system_id = ?
+"""
+
+GET_SYSTEM_BODY_COMPOSITION = """
+SELECT body_composition.*
+FROM body_composition
+JOIN bodies
+    ON body_composition.database_body_id = bodies.database_body_id
 WHERE bodies.database_system_id = ?
 """
 
