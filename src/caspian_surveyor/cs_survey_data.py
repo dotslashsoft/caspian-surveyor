@@ -729,6 +729,12 @@ class SurveyDataBuilder:
             elif planet_class == "Ammonia World":
                 system_summary.system_ammonia_world_count += 1
 
+            elif planet_class == "Rocky" and terraformable:
+                system_summary.system_tf_rocky_count += 1
+
+            elif planet_class == "Metal-Rich" and terraformable:
+                system_summary.system_tf_metal_rich_count += 1
+
         return system_summary
 
     def build_body_record(self, body: dict[str, Any]) -> CelestialBody:

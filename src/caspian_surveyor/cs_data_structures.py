@@ -51,6 +51,8 @@ class SystemSummaryInfo:
     system_earthlike_world_count: int
     system_ammonia_world_count: int
     system_fss_complete: bool = False
+    system_tf_rocky_count: int = 0
+    system_tf_metal_rich_count: int = 0
 
 
 @dataclass
