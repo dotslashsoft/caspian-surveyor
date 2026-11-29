@@ -266,12 +266,7 @@ class SystemInfoOverlay(QWidget):
         if self.ui_data is None:
             return
 
-        self.metric_system_name = MetricWidget(
-            "SYSTEM",
-            self.ui_data.system.system_name.upper(),
-            key_label_font_color=self.hud_factory.key_label_color,
-            val_label_font_color=self.hud_factory.value_label_color
-        )
+        self.metric_system_name = MetricWidget("SYSTEM", self.ui_data.system.system_name.upper())
 
         self.metric_system_planet_count = MetricWidget("PLANETS", self.ui_data.summary.system_planet_count)
         self.metric_system_elw_count = MetricWidget("ELW", self.ui_data.summary.system_earthlike_world_count)
