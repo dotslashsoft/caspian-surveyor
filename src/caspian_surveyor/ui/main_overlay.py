@@ -134,11 +134,14 @@ class SystemInfoOverlay(QWidget):
 
             self.body_display.update_body_display_metrics(self.ui_data.system.system_name, body)
 
+        ww_counts = f"{self.ui_data.summary.system_water_world_count} : {self.ui_data.summary.system_tf_water_world_count}"
+        hmc_counts = f"{self.ui_data.summary.system_hmc_count} : {self.ui_data.summary.system_tf_hmc_count}"
+
         self.metric_system_name.set_value(ui_data.system.system_name.upper())
         self.metric_system_planet_count.set_value(ui_data.summary.system_planet_count)
         self.metric_system_elw_count.set_value(ui_data.summary.system_earthlike_world_count)
-        self.metric_system_tfww_count.set_value(ui_data.summary.system_tf_water_world_count)
-        self.metric_system_tfhmc_count.set_value(ui_data.summary.system_tf_hmc_count)
+        self.metric_system_ww_counts.set_value(ww_counts)
+        self.metric_system_hmc_counts.set_value(hmc_counts)
 
         tf_rocky_count = ui_data.summary.system_tf_rocky_count
         has_tf_rocky = bool(tf_rocky_count)
@@ -154,8 +157,6 @@ class SystemInfoOverlay(QWidget):
         self.system_metric_separators[self.metric_system_tfmetalrich_count].setVisible(has_tf_metal_rich)
         self.metric_system_tfmetalrich_count.set_value(tf_metal_rich_count)
 
-        self.metric_system_ww_count.set_value(ui_data.summary.system_water_world_count)
-        self.metric_system_hmc_count.set_value(ui_data.summary.system_hmc_count)
         self.metric_system_landable_count.set_value(ui_data.summary.system_landable_body_count)
 
         nsp_count = len(ui_data.system.system_nsp or [])
@@ -266,16 +267,17 @@ class SystemInfoOverlay(QWidget):
         if self.ui_data is None:
             return
 
+        # set human friendly vars
+        ww_counts = f"{self.ui_data.summary.system_water_world_count} : {self.ui_data.summary.system_tf_water_world_count}"
+        hmc_counts = f"{self.ui_data.summary.system_hmc_count} : {self.ui_data.summary.system_tf_hmc_count}"
         self.metric_system_name = MetricWidget("SYSTEM", self.ui_data.system.system_name.upper())
 
         self.metric_system_planet_count = MetricWidget("PLANETS", self.ui_data.summary.system_planet_count)
         self.metric_system_elw_count = MetricWidget("ELW", self.ui_data.summary.system_earthlike_world_count)
-        self.metric_system_tfww_count = MetricWidget("TFWW", self.ui_data.summary.system_tf_water_world_count)
-        self.metric_system_tfhmc_count = MetricWidget("TFHMC", self.ui_data.summary.system_tf_hmc_count)
+        self.metric_system_ww_counts = MetricWidget("WW : TF", ww_counts)
+        self.metric_system_hmc_counts = MetricWidget("HMC : TF", hmc_counts)
         self.metric_system_tfrocky_count = MetricWidget("TFR", self.ui_data.summary.system_tf_rocky_count)
         self.metric_system_tfmetalrich_count = MetricWidget("TFMR", self.ui_data.summary.system_tf_metal_rich_count)
-        self.metric_system_ww_count = MetricWidget("WW", self.ui_data.summary.system_water_world_count)
-        self.metric_system_hmc_count = MetricWidget("HMC", self.ui_data.summary.system_hmc_count)
         self.metric_system_landable_count = MetricWidget("LANDABLE", self.ui_data.summary.system_landable_body_count)
 
         nsp_count = len(self.ui_data.system.system_nsp or [])
@@ -285,12 +287,10 @@ class SystemInfoOverlay(QWidget):
             self.metric_system_name,
             self.metric_system_planet_count,
             self.metric_system_elw_count,
-            self.metric_system_tfww_count,
-            self.metric_system_tfhmc_count,
+            self.metric_system_ww_counts,
+            self.metric_system_hmc_counts,
             self.metric_system_tfrocky_count,
             self.metric_system_tfmetalrich_count,
-            self.metric_system_ww_count,
-            self.metric_system_hmc_count,
             self.metric_system_landable_count,
             self.metric_system_nsp
         ]
