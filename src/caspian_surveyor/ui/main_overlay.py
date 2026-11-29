@@ -558,13 +558,7 @@ class SystemInfoOverlay(QWidget):
 
         Does nothing if no planetary bodies are available.
         """
-        if self.legend_page.isVisible():
-            return
-
-        if not self.planetary_bodies:
-            return
-
-        if self.legend_page.isVisible():
+        if self.legend_page.isVisible() or not self.planetary_bodies:
             return
 
         next_page = (
@@ -584,9 +578,6 @@ class SystemInfoOverlay(QWidget):
         Does nothing if no planetary bodies are available.
         """
         if self.legend_page.isVisible() or not self.planetary_bodies:
-            return
-
-        if self.legend_page.isVisible():
             return
 
         previous_page = (
