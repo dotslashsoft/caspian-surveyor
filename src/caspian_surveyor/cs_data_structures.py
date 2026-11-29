@@ -145,6 +145,29 @@ class BodyParentInfo:
 
 
 @dataclass
+class AsteroidBelt:
+    """
+    Represents an asteroid belt.
+    """
+    asteroid_id: int
+    asteroid_name: str
+    scan_timestamp: int
+
+
+@dataclass
+class CelestialRing:
+    """
+    Represents a ring system around a body.
+    """
+    ring_id: int
+    ring_name: str
+    ring_class: str
+    ring_mass_megatons: float
+    ring_inner_radius: float
+    ring_outer_radius: float
+
+
+@dataclass
 class CelestialBody:
     """
     Represents the structured survey data for a single celestial body.
@@ -157,6 +180,8 @@ class CelestialBody:
     body_scan_timestamp: int
     body_star_type: str | None = None
     body_parents: list[BodyParentInfo] = field(default_factory=list)
+    body_asteroid_belts: list[AsteroidBelt] | None = None
+    body_celestial_ring: list[CelestialRing] | None = None
     body_periapsis: float | None = None
     body_landable: bool = False
     body_was_discovered: bool = False
@@ -208,6 +233,20 @@ class CelestialBody:
             self.body_atmosphere_composition = [
                 BodyAtmosphereComposition(**m) if isinstance(m, dict) else m
                 for m in self.body_atmosphere_composition
+            ]
+
+        if isinstance(self.body_asteroid_belts, list):
+            self.body_asteroid_belts = [
+                AsteroidBelt(**obj)
+                if isinstance(obj, dict) else obj
+                for obj in self.body_asteroid_belts
+            ]
+
+        if isinstance(self.body_celestial_ring, list):
+            self.body_celestial_ring = [
+                CelestialRing(**obj)
+                if isinstance(obj, dict) else obj
+                for obj in self.body_celestial_ring
             ]
 
         # Automatically turn raw signal dictionaries into BodySignalInfo objects
