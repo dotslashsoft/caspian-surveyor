@@ -594,7 +594,6 @@ class SystemInfoOverlay(QWidget):
         if self.legend_page.isVisible():
             self.legend_page.hide()
 
-        # reset display_body_stack
         self.body_display.display_body_stack.setCurrentIndex(0)
 
         self.display_stack.setCurrentIndex(0)
