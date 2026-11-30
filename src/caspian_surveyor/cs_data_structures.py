@@ -145,29 +145,6 @@ class BodyParentInfo:
 
 
 @dataclass
-class AsteroidBelt:
-    """
-    Represents an asteroid belt.
-    """
-    asteroid_id: int
-    asteroid_name: str
-    scan_timestamp: int
-
-
-@dataclass
-class CelestialRing:
-    """
-    Represents a ring system around a body.
-    """
-    ring_id: int
-    ring_name: str
-    ring_class: str
-    ring_mass_megatons: float
-    ring_inner_radius: float
-    ring_outer_radius: float
-
-
-@dataclass
 class StellarBodyInfo:
     """
     Represents additional stellar-specific properties
@@ -249,19 +226,6 @@ class CelestialBody:
                 for m in self.body_atmosphere_composition
             ]
 
-        if isinstance(self.body_asteroid_belts, list):
-            self.body_asteroid_belts = [
-                AsteroidBelt(**obj)
-                if isinstance(obj, dict) else obj
-                for obj in self.body_asteroid_belts
-            ]
-
-        if isinstance(self.body_celestial_ring, list):
-            self.body_celestial_ring = [
-                CelestialRing(**obj)
-                if isinstance(obj, dict) else obj
-                for obj in self.body_celestial_ring
-            ]
 
         # Automatically turn raw signal dictionaries into BodySignalInfo objects
         if isinstance(self.body_signals, list):
