@@ -6,13 +6,14 @@ from caspian_surveyor.db.connection_manager import ConnectionManager
 from caspian_surveyor.cs_data_structures import (
     FullStarSystemPayload, CelestialBody, SystemInfo, BodyParentInfo, BodyMaterialInfo,
     BodySignalInfo, BodyGenusInfo, ExoBioScanInfo, SystemSummaryInfo, BarycentreInfo,
-    NotableStellarPhenomena, BodyAtmosphereComposition, BodyComposition
+    NotableStellarPhenomena, BodyAtmosphereComposition, BodyComposition, StellarBodyInfo
 )
 from caspian_surveyor.db.sql_statements import (
     GET_SYSTEM_INFO, GET_SYSTEM_BODIES, GET_SYSTEM_PARENTS,
     GET_SYSTEM_MATERIALS, GET_SYSTEM_PHYSORB, GET_SYSTEM_SIGNALS,
     GET_SYSTEM_GENUSES, GET_SYSTEM_EXOBIO, GET_SYSTEM_BARYCENTRES,
-    GET_NSP_INFO, GET_SYSTEM_ATMOSPHERE_COMP, GET_SYSTEM_BODY_COMPOSITION
+    GET_NSP_INFO, GET_SYSTEM_ATMOSPHERE_COMP, GET_SYSTEM_BODY_COMPOSITION,
+    GET_SYSTEM_STELLAR_BODIES
 )
 
 logger = logging.getLogger(__name__)
@@ -172,6 +173,19 @@ class ArchivedSystemQueries:
                 percentage_rock=each_comp["percentage_rock"],
                 percentage_metal=each_comp["percentage_metal"]
             )
+
+    def _construct_archived_stellar_bodies(self, stellar_bodies, bodies_by_database_id) -> None:
+        for each_stellar_body in stellar_bodies:
+            database_body_id = each_stellar_body["database_body_id"]
+            stellar_body = bodies_by_database_id[database_body_id]
+
+            stellar_body.body_stellar = StellarBodyInfo(
+                stellar_body_subclass=each_stellar_body["subclass"],
+                stellar_body_absolute_magnitude=each_stellar_body["absolute_magnitude"],
+                stellar_body_age_my=each_stellar_body["age_my"],
+                stellar_body_luminosity_class=each_stellar_body["luminosity_class"]
+            )
+
 
     def _construct_archived_body_physorb(self, body_physorb, bodies_by_database_id):
 
@@ -371,6 +385,7 @@ class ArchivedSystemQueries:
         system = self._query_archive_fetchone(cursor, GET_SYSTEM_INFO, (database_system_id,))
         bodies = self._query_archive_fetchall(cursor, GET_SYSTEM_BODIES, (database_system_id,))
         atmosphere_comp = self._query_archive_fetchall(cursor, GET_SYSTEM_ATMOSPHERE_COMP, (database_system_id,))
+        stellar_bodies = self._query_archive_fetchall(cursor, GET_SYSTEM_STELLAR_BODIES, (database_system_id,))
         body_comp = self._query_archive_fetchall(cursor, GET_SYSTEM_BODY_COMPOSITION, (database_system_id,))
         barycentres = self._query_archive_fetchall(cursor, GET_SYSTEM_BARYCENTRES, (database_system_id,))
         parents = self._query_archive_fetchall(cursor, GET_SYSTEM_PARENTS, (database_system_id,))
@@ -388,7 +403,9 @@ class ArchivedSystemQueries:
             self._construct_archived_bodies(bodies)
         )
 
+
         self._construct_archived_body_parents(parents, bodies_by_database_id)
+        self._construct_archived_stellar_bodies(stellar_bodies, bodies_by_database_id)
         self._construct_archived_body_atmosphere_composition(atmosphere_comp, bodies_by_database_id)
         self._construct_archived_body_composition(body_comp, bodies_by_database_id)
         self._construct_archived_body_materials(materials, bodies_by_database_id)

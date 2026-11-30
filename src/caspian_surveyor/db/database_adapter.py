@@ -109,6 +109,15 @@ class SqliteDataAdapter:
                             composition_dict
                         )
 
+                    if body_obj.body_stellar is not None:
+                        stellar_dict = asdict(body_obj.body_stellar)
+                        stellar_dict["database_body_id"] = database_body_id
+
+                        cursor.execute(
+                            STELLAR_BODIES_UPSERT,
+                            stellar_dict
+                        )
+
                 for barycentre_obj in full_system_data.barycentres.values():
                     barycentre_dict = asdict(barycentre_obj)
 

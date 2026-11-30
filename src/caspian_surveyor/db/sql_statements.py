@@ -229,6 +229,43 @@ DO UPDATE SET
     percentage_metal = excluded.percentage_metal;
 """
 
+STELLAR_BODIES_UPSERT = """
+INSERT INTO stellar_bodies (
+    database_body_id,
+    subclass,
+    absolute_magnitude,
+    age_my,
+    luminosity_class
+)
+VALUES (
+    :database_body_id,
+    :stellar_body_subclass,
+    :stellar_body_absolute_magnitude,
+    :stellar_body_age_my,
+    :stellar_body_luminosity_class
+)
+ON CONFLICT(
+    database_body_id
+)
+DO UPDATE SET
+    subclass = COALESCE(
+        excluded.subclass,
+        stellar_bodies.subclass
+    ),
+    absolute_magnitude = COALESCE(
+        excluded.absolute_magnitude,
+        stellar_bodies.absolute_magnitude
+    ),
+    age_my = COALESCE(
+        excluded.age_my,
+        stellar_bodies.age_my
+    ),
+    luminosity_class = COALESCE(
+        excluded.luminosity_class,
+        stellar_bodies.luminosity_class
+    )
+"""
+
 BARYCENTER_UPSERT_SQL = """
 INSERT INTO barycentres (
     database_system_id,
@@ -571,6 +608,14 @@ GET_NSP_INFO = """
 SELECT *
 FROM notable_stellar_phenomena
 WHERE database_system_id = ?
+"""
+
+GET_SYSTEM_STELLAR_BODIES = """
+SELECT stellar_bodies.*
+FROM stellar_bodies
+JOIN bodies
+    ON stellar_bodies.database_body_id = bodies.database_body_id
+WHERE bodies.database_system_id = ?
 """
 
 GET_SYSTEM_BODIES = """
