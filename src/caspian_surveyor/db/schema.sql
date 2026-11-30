@@ -49,6 +49,17 @@ CREATE TABLE IF NOT EXISTS bodies (
 );
 
 
+CREATE TABLE IF NOT EXISTS stellar_bodies (
+    database_body_id     INTEGER PRIMARY KEY,
+    subclass             INTEGER,
+    absolute_magnitude   REAL,
+    age_my               INTEGER,
+    luminosity_class     TEXT,
+    FOREIGN KEY (database_body_id) REFERENCES bodies (database_body_id)
+        ON DELETE NO ACTION ON UPDATE NO ACTION
+);
+
+
 CREATE TABLE IF NOT EXISTS atmosphere_composition (
     database_body_id     INTEGER NOT NULL,
     constituent_name     TEXT NOT NULL,

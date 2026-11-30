@@ -12,8 +12,8 @@ from caspian_surveyor.cs_data_structures import (
     FullStarSystemPayload,
     SystemInfo,
     SystemSummaryInfo,
-    BodyComposition,
-    BodyAtmosphereComposition
+    BodyAtmosphereComposition,
+    StellarBodyInfo
 )
 from caspian_surveyor.runtime.cs_runtime import system_record_encoder
 from typing import Any
@@ -278,6 +278,50 @@ class SurveyDataAggregator:
 
         return True
 
+    def record_stellar_body(self, event: dict[str, Any]) -> bool:
+        if not self.record_body_scan(event):
+            return False
+
+        current_system = self._get_current_system(event)
+        if current_system is None:
+            return False
+
+        body_id = event["BodyID"]
+        body: dict = current_system["bodies"][body_id]
+
+        stellar_fields = self.translate_stellar_body_fields(event)
+
+        body.setdefault("body_stellar", {}).update(stellar_fields)
+
+        return True
+
+    def translate_stellar_body_fields(self, event: dict[str, Any]) -> dict[str, Any]:
+        field_mapping = {
+            "Subclass": "stellar_body_subclass",
+            "AbsoluteMagnitude": "stellar_body_absolute_magnitude",
+            "Age_MY": "stellar_body_age_my",
+            "Luminosity": "stellar_body_luminosity_class"
+        }
+
+        missing_fields = [
+            source
+            for source in field_mapping
+            if event.get(source) is None
+        ]
+
+        if missing_fields:
+            logger.warning(
+                "Stellar scan for %s missing expected fields: %s",
+                event.get("BodyName"),
+                ", ".join(missing_fields)
+            )
+
+        return {
+            target: event[source]
+            for source, target in field_mapping.items()
+            if event.get(source) is not None
+        }
+
     def record_barycentre_scan(self, event) -> bool:
         current_system = self._get_current_system(event)
         if current_system is None:
@@ -481,16 +525,14 @@ class SurveyDataAggregator:
         system_address = event.get("SystemAddress")
         if system_address is None:
             logger.error(
-                "Somehow, FDEV fucked up and didn't give a system address "
-                "for one of the rarest events in the game. "
-                "Holy shit dude."
+                "SystemAddress not in event."
             )
             return False
 
         iso_timestamp = event.get("timestamp")
         if iso_timestamp is None:
             logger.error(
-                "Really, FDEV? NO TIMESTAMP? REALLY?"
+                "timestamp not in event."
             )
             return False
         epoch_timestamp = self.translate_scan_timestamp(iso_timestamp)
@@ -533,6 +575,9 @@ class SurveyDataAggregator:
             return self.record_discovery_scan(event)
 
         elif event_type == "Scan":
+            if event.get("Subclass") is not None:
+                return self.record_stellar_body(event)
+
             return self.record_body_scan(event)
 
         elif event_type == "ScanBaryCentre":
@@ -771,6 +816,7 @@ class SurveyDataBuilder:
             body_mass=body.get("body_mass"),
             body_star_type=body.get("body_star_type"),
             body_parents=[BodyParentInfo(**parent) for parent in body.get("body_parents", [])],
+            body_stellar=body.get("body_stellar"),
             body_planet_class=body.get("body_planet_class"),
             body_terraform_state=body.get("body_terraform_state"),
             body_materials=([BodyMaterialInfo(**material)

@@ -168,6 +168,18 @@ class CelestialRing:
 
 
 @dataclass
+class StellarBodyInfo:
+    """
+    Represents additional stellar-specific properties
+    associated with a celestial body.
+    """
+    stellar_body_subclass: int | None = None
+    stellar_body_absolute_magnitude: float | None = None
+    stellar_body_age_my: int | None = None
+    stellar_body_luminosity_class: str | None = None
+
+
+@dataclass
 class CelestialBody:
     """
     Represents the structured survey data for a single celestial body.
@@ -180,8 +192,7 @@ class CelestialBody:
     body_scan_timestamp: int
     body_star_type: str | None = None
     body_parents: list[BodyParentInfo] = field(default_factory=list)
-    body_asteroid_belts: list[AsteroidBelt] | None = None
-    body_celestial_ring: list[CelestialRing] | None = None
+    body_stellar: StellarBodyInfo | None = None
     body_periapsis: float | None = None
     body_landable: bool = False
     body_was_discovered: bool = False
@@ -225,6 +236,9 @@ class CelestialBody:
                 BodyMaterialInfo(**m) if isinstance(m, dict) else m
                 for m in self.body_materials
             ]
+
+        if isinstance(self.body_stellar, dict):
+            self.body_stellar = StellarBodyInfo(**self.body_stellar)
 
         if isinstance(self.body_composition, dict):
             self.body_composition = BodyComposition(**self.body_composition)
