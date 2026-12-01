@@ -67,7 +67,6 @@ class DataOrchestrator:
         Returns:
             True when the system record is appended successfully.
         """
-
         logger.debug("Reached append_system_record_to_history_file.")
 
         if self.current_system_data is None:
@@ -86,12 +85,10 @@ class DataOrchestrator:
         return True
 
     def get_latest_system_record_from_history(self, system_address: int) -> FullStarSystemPayload | None:
-
         latest_record = None
 
         try:
             with self.exploration_history_file.open("r", encoding="utf-8") as file:
-
                 for line_number, line in enumerate(file, start=1):
                     if not line.strip():
                         continue
