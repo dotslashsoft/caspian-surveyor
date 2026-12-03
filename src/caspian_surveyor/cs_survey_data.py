@@ -13,7 +13,6 @@ from caspian_surveyor.cs_data_structures import (
     SystemInfo,
     SystemSummaryInfo,
     BodyAtmosphereComposition,
-    StellarBodyInfo
 )
 from caspian_surveyor.runtime.cs_runtime import system_record_encoder
 from typing import Any
