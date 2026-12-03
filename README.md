@@ -1,18 +1,18 @@
 ## New Beta Release Available: [Version 0.9.10.0](https://github.com/dotslashsoft/caspian-surveyor/releases/tag/v0.9.10.0)
 
-Jump to: [Keyboard Shortcuts](#keyboard-shortcuts)
+[Documentation](docs/) |
+[Keyboard Shortcuts](#keyboard-shortcuts) |
+[Report a Bug](https://github.com/dotslashsoft/caspian-surveyor/issues)
 
 # Caspian Surveyor
 
-**An exploration companion for Elite Dangerous.**
+**An offline exploration companion for Elite Dangerous.**
 
-# IMPORTANT - FIRST TIME RUN INFO
-As of version 0.9.8.0, Caspian Surveyor will read your available Elite Dangerous: Odyssey journal files on first launch to reconstruct your historical exploration data.
-
-For explorers with more than 2,000 systems visited since Odyssey, this process may take some time. During testing, approximately 2,000 systems were reconstructed in 8–10 seconds. For an explorer with 50,000 systems, the estimated processing time could reach 3.5 minutes, depending on system performance.
-
-Thanks,
-dot
+> [!NOTE]
+> On first launch, Caspian Surveyor reconstructs and persists
+> historical exploration data from your available Elite Dangerous:
+> Odyssey journal files. Depending on the size of your exploration
+> history, this process may take several minutes.
 
 ## What is Caspian Surveyor?
 
@@ -20,54 +20,15 @@ Caspian Surveyor is an exploration companion for Elite Dangerous built to turn r
 
 The project aims to improve the exploration experience for the Elite Dangerous community by providing quality-of-life tools and contributing to a more satisfying exploration gameplay loop.
 
-## Current Alpha Status / Version
+Caspian Surveyor operates entirely locally, without requiring
+external services, accounts, or an internet connection for
+its core functionality.
+
+## Development Status
 
 Development of Caspian Surveyor is active and ongoing.
 
 **Current Version:** 0.9.10.0
-
-## Screenshots
-
-### Default HUD Panel
-
-![Caspian Surveyor default HUD panel](docs/images/0981_default_panel.png)
-
-### Planetary Body Information
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-cycle-01.png)
-
-***BIOSIG panel cycling***
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-cycle-02.png)
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-cycle-03.png)
-
-### Exobiology Information
-
-***Exobiology Panel***
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-complete.png)
-
-***Exobiology Incomplete Variant Scan***
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-incomplete-scan.png)
-
-***Exobiology Complete Variant Scan***
-![Caspian Surveyor exobiology information panel](docs/images/0981_exobio-complete-scan.png)
-
-### Color Picker Dialog
-***Dialog pop up***
-![Color picker dialog](docs/images/0981_colorpicker.png)
-
-***After selecting new colors and clicking OK***
-![After selecting new colors](docs/images/0981_custom_colors.png)
-
-### Orbital and Physical Information
-
-![Caspian Surveyor planetary orbital and physical information panel](docs/images/0981_orbital_properites.png)
-
-### Orbital / Physical Data Legend
-
-![Caspian Surveyor orbital and physical data legend](docs/images/0981_legend.png)
-
-### In-Cockpit View
-
-![Caspian Surveyor HUD overlay shown in the Elite Dangerous cockpit](docs/images/0981_cockpit-view.png)
 
 ## Installation
 
@@ -79,8 +40,6 @@ Development of Caspian Surveyor is active and ongoing.
    - Open the download menu and choose **Keep**.
    - When prompted to confirm, choose **Keep anyway**.
 
-<img src="docs/images/download-keep.png" alt="Choose Keep from the Microsoft Edge download menu." width="475"> <img src="docs/images/download-dropdown-keep.png" alt="Choose Keep anyway when prompted to confirm the download." width="300">
-
 3. Run the installer. Administrator privileges are not required.
 
 4. Windows may display an **Unknown Publisher** or **Microsoft Defender SmartScreen** warning when the installer is launched.
@@ -88,6 +47,10 @@ Development of Caspian Surveyor is active and ongoing.
    If Windows displays **Windows protected your PC**, select **More info** → **Run anyway** if you trust the file source.
 
 ## How to Use Caspian Surveyor
+> [!IMPORTANT]
+> Elite Dangerous must be running in Borderless Window mode for
+> the Caspian Surveyor HUD to be visible over the game.
+> Fullscreen mode is not supported by the HUD.
 
 1. Launch Caspian Surveyor.
 2. Launch Elite Dangerous.
@@ -111,6 +74,9 @@ Development of Caspian Surveyor is active and ongoing.
 ## What Caspian Surveyor Currently Does
 
 - Live Elite Dangerous journal monitoring
+- N-body gravitational simulations powered by REBOUND
+- Long-term orbital evolution and system stability analysis
+- Persistent simulation archives
 - Current-system and body survey reconstruction
 - Historical Odyssey journal ingestion and archive reconstruction
 - Persistent exploration history
@@ -121,20 +87,7 @@ Development of Caspian Surveyor is active and ongoing.
 - Customizable HUD colors and theming
 - Packaged Windows installer and portable build
 
-## Where Caspian Surveyor Stores Data
-
-Caspian Surveyor stores its application data under:
-
-```
-%LOCALAPPDATA%\CaspianSurveyor\
-├── data\
-├── logs\
-└── runtime\
-```
-
-**Note:** Uninstalling Caspian Surveyor does **not** delete exploration data.
-
-## Known Alpha Limitations
+## Known Limitations
 
 - The installer is currently unsigned and may trigger an Unknown Publisher or Windows SmartScreen warning.
 - Starting Caspian Surveyor after Elite Dangerous is already running is not currently supported. Launch Caspian Surveyor before launching Elite Dangerous.
@@ -142,84 +95,12 @@ Caspian Surveyor stores its application data under:
 
 ## Reporting Bugs
 
-Bug reports can be submitted through GitHub Issues.
-
-When reporting a bug, please include:
+Bug reports can be submitted through GitHub Issues. When reporting a bug, please include:
 
 - Caspian Surveyor version
 - A description of what happened
 - Steps to reproduce the issue, if known
-- The relevant Caspian Surveyor log file
-
-Logs are stored under:
-
-```text
-%LOCALAPPDATA%\CaspianSurveyor\logs\
-```
-
-## Build From Source
-
-### Requirements
-
-- Python 3.10 or newer
-
-### Run From Source
-
-1. Open a terminal and navigate to the Caspian Surveyor repository.
-
-```powershell
-cd C:\path\to\caspian-surveyor
-```
-
-2. Create a virtual environment.
-
-```powershell
-python -m venv .venv
-```
-
-3. Activate the virtual environment.
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-4. Install Caspian Surveyor and its dependencies.
-
-```powershell
-python -m pip install -e .
-```
-
-5. Launch Caspian Surveyor.
-
-```powershell
-python -m caspian_surveyor.caspian_surveyor
-```
-
-### Build the Windows Application Bundle
-
-1. With the virtual environment activated, install PyInstaller.
-
-```powershell
-python -m pip install pyinstaller
-```
-
-2. Build Caspian Surveyor using the included PyInstaller specification.
-
-```powershell
-python -m PyInstaller --noconfirm --clean packaging/windows/CaspianSurveyor.spec
-```
-
-The generated application bundle will be located under:
-
-```text
-dist\CaspianSurveyor\
-```
-
-3. Launch the built application.
-
-```powershell
-.\dist\CaspianSurveyor\CaspianSurveyor.exe
-```
+- The relevant Caspian Surveyor log file located within `%LOCALAPPDATA%\CaspianSurveyor\logs\`
 
 ## License
 
@@ -229,11 +110,14 @@ See [LICENSE](LICENSE) for the full license text.
 
 Copyright (C) 2026 Brandon Bunch
 
-Caspian Surveyor is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License.
-
 ## Roadmap
 
-> **Note:** The roadmap is tentative and subject to change as development continues and feedback is received. Changes to the roadmap will be reflected on GitHub.
+> **Note:** The roadmap is tentative and subject to change as
+> development continues and feedback is received.
 
-1. **REBOUND integration** - Orbital simulations for analyzing system stability and long-term orbital evolution.
-2. **System priority calculations**
+1. **Humanity Relocation Project (HRP)** - System suitability
+   assessment, planetary habitability analysis, and relocation
+   candidate scoring. Work in progress.
+
+2. **Exobiology Quality of Life** - Genetic diversity sampling
+   distance tracking and estimated biological survey payouts.
